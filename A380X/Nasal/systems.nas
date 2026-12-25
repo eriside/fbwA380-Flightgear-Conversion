@@ -20,7 +20,7 @@ var OVL = [
     ["fire1","FIRE_ENG1","f",0],["fire2","FIRE_ENG2","f",0],["fire3","FIRE_ENG3","f",0],["fire4","FIRE_ENG4","f",0],["fireapu","FIRE_APU","f",0],["ag11","FIRE_ENG1_AGENT1","m",0],["ag12","FIRE_ENG1_AGENT2","m",0],["ag21","FIRE_ENG2_AGENT1","m",0],["ag22","FIRE_ENG2_AGENT2","m",0],["ag31","FIRE_ENG3_AGENT1","m",0],["ag32","FIRE_ENG3_AGENT2","m",0],["ag41","FIRE_ENG4_AGENT1","m",0],["ag42","FIRE_ENG4_AGENT2","m",0],["agapu","FIRE_AGENT","m",0],
     ["oxcrew","OXYGEN_CREW","a",1],["oxpax","OXYGEN_PASSENGER","m",0],["rcdr","RCDR_GNDCTL","n",0],["cws","ENT_CWS","a",1],["ifec","ENT_IFEC","a",1],["gatelink","GATELINK","a",1],["svgeint","SVGEINT","a",1]];
 var FAIL = {}; var ovr = func(k) { return OVV[k].getValue() or 0; }; var ov = func(k) { return FAIL[k] ? 0 : (OVV[k].getValue() or 0); }; var ovs = func(k, v) { OVV[k].setValue(v); };
-var KNB = { engmode: 1, xbleed: 1, packflow: 1, tckpt: 0.5, tcab: 0.5, tcrg: 0.5, tbulk: 0.5, annlt: 1, ldgelev: 0, battsel: 0, ir1: 1, ir2: 1, ir3: 1, signs: 2, nosmk: 2, exit: 1, dome: 0, vsctl: 1 };
+var KNB = { engmode: 1, xbleed: 1, packflow: 1, tckpt: 0.5, tcab: 0.5, tcrg: 0.5, tbulk: 0.5, annlt: 1, ldgelev: 0, battsel: 0, ir1: 1, ir2: 1, ir3: 1, signs: 2, nosmk: 2, exit: 1, integ: 0.8, fcu: 0.8, fldmip: 0.5, fldped: 0.5, amb: 0.4, storm: 0, vsctl: 1 };
 var kn = func(k) { return getprop(MX ~ "kn/" ~ k) or 0; };
 # pushing an overhead button (called from the click zones)
 var pb = func(k) {
@@ -148,6 +148,15 @@ var sdLogic = func(dt) {
     var p = SY.phase; var a = "cruise"; var ail = math.abs(getprop("/controls/flight/aileron") or 0); var ele = math.abs(getprop("/controls/flight/elevator") or 0); var rud = math.abs(getprop("/controls/flight/rudder") or 0); var gear = (getprop("/gear/gear[1]/position-norm") or 0) > 0.95; if (p == 1 or p == 12) { a = "door"; SDP.crz = 60; } elsif (p == 2) { a = "wheel"; if (ail > 0.05 or ele > 0.05 or rud > 0.2) SDP.ft = 20; elsif (SDP.ft > 0) SDP.ft -= dt; if (SDP.ft > 0) a = "fctl"; } elsif (p < 8) a = "eng"; else { if (gear and (getprop(MX ~ "ra-ft") or 9999) < 16000) a = "wheel"; elsif (SDP.crz > 0 and (getprop("/controls/engines/engine[1]/throttle") or 0) > 0.88) a = "eng"; else { SDP.crz -= dt; a = "cruise"; } }
     var sg = 0; for (var i = 0; i < 4; i += 1) if (SY.st[i] == 2) sg = 1; if (sg or (kn("engmode") != 1 and p < 3)) SDP.eng = 10; elsif (SDP.eng > 0) SDP.eng -= dt; if (ov("apumaster") and !SY.apuAvail) SDP.apu = 10; elsif (SDP.apu > 0) SDP.apu -= dt; if (SDP.apu > 0 and ov("apumaster")) a = "apu"; if (SDP.eng > 0 and (p <= 2 or p == 12)) a = "eng"; SDP.auto = a; var u = SDP.user; setprop(MX ~ "sd-page", u != "" ? u : (SDP["fail"] != nil ? SDP.fail : a)); };
 
+# ---------- cockpit lighting (knobs on the pedestal and glareshield, STORM on the overhead) ----------
+foreach (var k; ["integ", "fcu", "mip", "ped", "amb"]) props.globals.initNode(MX ~ "light/" ~ k, 0.2, "DOUBLE");
+var cockpitLight = func {
+    var dc = SY.dcEss or SY.acEss; var st = kn("storm"); var S = func(k, v) setprop(MX ~ "light/" ~ k, v); var a = dc ? 0.05 + 0.45 * (st ? 1 : kn("amb")) : 0.08;   # 0.08: enough to find the batteries when cold and dark
+    S("integ", dc ? 1.2 * kn("integ") : 0.15); S("fcu", dc ? 1.2 * kn("fcu") : 0.15);   # without power dimly readable, as with a torch
+     S("amb", a); var t = SY.acEss or SY.ac[1]; foreach (var k; ["fire1", "fire2", "fire3", "fire4", "fireapu"]) S(k, t and (SY.fire[k] or kn("annlt") == 2) ? 1 : 0);
+     S("mip", a + (dc ? 0.25 * (st ? 1 : kn("fldmip")) : 0)); S("ped", a + (dc ? 0.25 * (st ? 1 : kn("fldped")) : 0));
+};
+
 # ---------- overhead lights ----------
 var sysLights = func {
     for (var n = 1; n < 5; n += 1) { SFLT["gen" ~ n] = ovr("gen" ~ n) and (SY.st[n - 1] != 1 or !ov("idg" ~ n)); SFLT["idg" ~ n] = 0; SFLT["bat" ~ n] = 0; lights("ext" ~ n, SY.gpu and !ov("ext" ~ n), ov("ext" ~ n)); foreach (var x; ["a", "b"]) SFLT["hyd" ~ n ~ x] = ovr("hyd" ~ n ~ x) and SY.n3[n - 1] <= 35; SFLT["bld" ~ n] = 0; }
@@ -156,7 +165,7 @@ var sysLights = func {
 
 var sysStep = func {
     var t = systime(); var dt = clampv((t - (SY["last"] or t)) * (getprop("/sim/speed-up") or 1), 0, 1); SY.last = t; if (getprop("/sim/freeze/master")) return; SY.t += dt; SY.gnd = (getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow")) ? 1 : 0; SY.gpu = SY.gnd and (getprop("/velocities/groundspeed-kt") or 0) < 2 and (getprop("/controls/gear/brake-parking") or 0) and (getprop(MX ~ "gpu") or 0) ? 1 : 0;
-    L_("LGCIU_1_LEFT_GEAR_COMPRESSED", SY.gnd); L_("LGCIU_1_NOSE_GEAR_COMPRESSED", SY.gnd); L_("LGCIU_2_NOSE_GEAR_COMPRESSED", SY.gnd); sysEng(dt); sysApu(dt); sysElec(dt); sysHyd(dt); hydStep(dt); sysAir(dt); sysFuel(dt); if (FW.c == nil) { sysPhase(dt); sdLogic(dt); } sysLights(); };
+    L_("LGCIU_1_LEFT_GEAR_COMPRESSED", SY.gnd); L_("LGCIU_1_NOSE_GEAR_COMPRESSED", SY.gnd); L_("LGCIU_2_NOSE_GEAR_COMPRESSED", SY.gnd); sysEng(dt); sysApu(dt); sysElec(dt); sysHyd(dt); hydStep(dt); sysAir(dt); sysFuel(dt); if (FW.c == nil) { sysPhase(dt); sdLogic(dt); } sysLights(); cockpitLight(); };
 # cold and dark / engines running
 var setState = func(run) { for (var i = 0; i < 4; i += 1) { engMaster(i, run); var n = i + 1; } foreach (var k; ["bat1","bat2","batess","batapu"]) ovs(k, run); ovs("apumaster", 0); ovs("apubld", 0); foreach (var k; ["ext1","ext2","ext3","ext4"]) ovs(k, 0); foreach (var k; ["ir1","ir2","ir3"]) setprop(MX ~ "kn/" ~ k, run); setprop(MX ~ "kn/engmode", 1); SDP.user = ""; if (run) { a380x.start(); SY.pr.G = 5080; SY.pr.Y = 5080; SY.oil = [90,90,90,90]; } else { a380x.stop(); setprop("/controls/gear/brake-parking", 1); foreach (var k; ["nav-lights","beacon","strobe"]) setprop("/controls/lighting/" ~ k, 0); } };
 var startSystems = func { foreach (var o; OVL) ovdef(o[0], "PUSH_OVHD_" ~ o[1], o[2], o[3]); foreach (var k; keys(KNB)) if (getprop(MX ~ "kn/" ~ k) == nil) setprop(MX ~ "kn/" ~ k, KNB[k]); if (getprop(MX ~ "gpu") == nil) setprop(MX ~ "gpu", 1); var on = getprop(MX ~ "start-running") or 0; for (var i = 0; i < 4; i += 1) engMaster(i, on); if (!on) setState(0); else { SY.pr.G = 5080; SY.pr.Y = 5080; SY.oil = [90,90,90,90]; SY.bt = [195,195,195,195]; } SY.phase = (getprop("/gear/gear[1]/wow") or 0) ? 1 : 8; SY.tm = maketimer(0.2, sysStep); SY.tm.simulatedTime = 0; SY.tm.start(); };

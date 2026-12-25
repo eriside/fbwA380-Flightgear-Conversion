@@ -36,6 +36,13 @@ PARTS={
 import re
 SKIP=re.compile('Rudder_Cables|KEYBOARD2|RAIN|_ICE|SUNBLOCKER|OCCLUDER|GLASS_SET|INVISIBLE|PUSHBUTTON_DECAL|LOVIS|SUNSHADES|WINDSHIELD_4k|A380X_WINDSHIELD|FRONT_GLASS|mikes_cables|LIGHT_|BACKLIGHT|PEDESTAL_SCREWS|OVHD_SCREWS',re.I)
 SCREEN=re.compile('^(SCREEN_|FCU$|CLOCK$|RTPI$|BAT$)',re.I)
+# integral lighting: materials with an emissive texture. Knob LIGHTING_Knob_Glareshield_3 dims the glareshield (between z 2.90 and 3.08), LIGHTING_Knob_Panel all the rest
+LIT=re.compile('DECAL_EMIS|KNOB|PEDESTAL02|MIP03')
+def area(P,T):z=X(P)[T].mean(1)[:,2];return ((z>2.9)&(z<3.08)).astype(int)
+ALIGHT=('integ','fcu','fireapu','fire1','fire2','fire3','fire4')
+def fire(P,T):   # fire handles: one object each, red only with a fire warning; 5 groups from left to right
+    y=X(P)[T].mean(1)[:,1];return 2+np.abs(y[:,None]-np.array([-.237,-.111,-.044,.044,.111])).argmin(1)
+def flood(n):return 'mip' if re.search('MIP|DECAL|GLARESHIELD',n) and 'KNOB01' not in n else 'ped' if 'PEDESTAL' in n else 'amb'
 def cockgrid(n):
     if SCREEN.match(n) or 'DECAL' in n or 'STICKER' in n:return 0
     if re.search('KNOB|KEYBOARD',n):return .0016
@@ -47,6 +54,7 @@ CK={'flaps_lever':one('controls/flight/flaps'),'lever_speed_brake':one('controls
  **{f'SWITCH_ENGINES_ENG{i+1}':one(AF+f'master[{i}]') for i in range(4)},**{f'KNOB_OVHD_ADIRS_{i}':one(AF+f'kn/ir{i}',.5) for i in(1,2,3)},
  'KNOB_ENGINES_MODE':one(AF+'kn/engmode',.5),'KNOB_OVHD_AIRCOND_XBLEED':one(AF+'kn/xbleed',.5),'KNOB_OVHD_AIRCOND_PACKFLOW':one(AF+'kn/packflow',1/3),'KNOB_SWITCHING_BRK':one(AF+'brk-knob',.2),
  'KNOB_EFIS_CS_ROSE':one(AF+'efis[0]/mode',.25),'KNOB_EFIS_FO_ROSE':one(AF+'efis[1]/mode',.25),'KNOB_EFIS_CS_RANGE':one(AF+'efis[0]/rng-pos'),'KNOB_EFIS_FO_RANGE':one(AF+'efis[1]/rng-pos'),
+ 'LIGHTING_Knob_Panel':one(AF+'kn/integ'),'LIGHTING_Knob_Glareshield':one(AF+'kn/fldmip'),'LIGHTING_Knob_Pedestal':one(AF+'kn/fldped'),'LIGHTING_Knob_Ambient':one(AF+'kn/amb'),'SWITCH_OVHD_INTLT_STORM':one(AF+'kn/storm'),
  'SWITCH_OVHD_INTLT_ANNLT':one(AF+'kn/annlt',-.5,1),'SWITCH_OVHD_INTLT_SEATBELT':one(AF+'kn/signs',-.5,1),'SWITCH_OVHD_INTLT_NOSMOKING':one(AF+'kn/nosmk',-.5,1),'SWITCH_OVHD_INTLT_EMEREXIT':one(AF+'kn/exit',-.5,1),
  'SWITCH_OVHD_EXTLT_STROBE':one('controls/lighting/strobe',-1,1),'SWITCH_OVHD_EXTLT_NAVLOGO':one('controls/lighting/nav-lights',-1,1),'SWITCH_OVHD_EXTLT_BEACON':one('controls/lighting/beacon',-1,1),'SWITCH_OVHD_EXTLT_LANDL':one('controls/lighting/landing-lights',-1,1),'SWITCH_OVHD_EXTLT_NOSE':one('controls/lighting/taxi-light',-1,1),'SWITCH_OVHD_EXTLT_RWY':one('controls/lighting/turn-off-lights',-1,1),'SWITCH_OVHD_EXTLT_WING':one('controls/lighting/wing-lights',-1,1),'SWITCH_OVHD_EXTLT_LOGO':one('controls/lighting/logo-lights',-1,1),
  **{f'throttle_lever_{i+1}':one(AF+f'tla-anim[{i}]') for i in range(4)}}
@@ -90,7 +98,7 @@ def main(raw,out,name):
                 M=None if m is None else m+mo;mn=mt.get('name','')
                 if re.search('registration',mn,re.I) or 'registration' in str(g.g['images'][0:0]):continue
                 if name=='cockpit':
-                    if SKIP.search(mn) or ('DECAL_EMIS' in mn and re.search('(EFIS|FCU|SURV).*_SEQ2$',n.get('name',''))):continue   # switchable: lights.py
+                    if SKIP.search(mn):continue
                     if 'DECAL' in mn or 'STICKER' in mn:P=P+N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6)*.0004
                 if n['name'] in STATIC:grp[()].append((M,P,uv,T));continue
                 dom=jt[np.arange(len(jt)),wt.argmax(1)]
@@ -111,11 +119,16 @@ def main(raw,out,name):
         e=min(1,max(m.get('emissiveFactor',[0])));b=m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1]);tr=.35 if m.get('alphaMode')=='BLEND' and 'DECAL' not in m.get('name','') else 0
         em='0.9 0.9 0.9' if name=='cockpit' and SCREEN.match(m.get('name','')) else '0 0 0'
         c=' '.join(f'{(x**(1/2.2)):.3f}' for x in b[:3]);L.append(f'MATERIAL "{m.get("name","m")}" rgb {c} amb {c} emis {em} spec 0.25 0.25 0.25 shi 40 trans {tr}')
-    objs=[];meta=[]
+    objs=[];meta=[];lit={}
     for q,(k,items) in enumerate(sorted(grp.items(),key=lambda x:str(x[0]))):
         by=defaultdict(list)
-        for m,P,uv,T in items:by[m].append((P,uv,T))
-        for m,l in by.items():
+        for m,P,uv,T in items:
+            if name=='cockpit' and m is not None and LIT.search(mats[m].get('name','')) and 'emissiveTexture' in mats[m]:
+                a_=fire(P,T) if 'FIRE' in mats[m]['name'] else area(P,T)
+                for a in range(7):
+                    if (a_==a).any():by[(m,a)].append((P,uv,T[a_==a]))
+            else:by[(m,None)].append((P,uv,T))
+        for (m,ar),l in by.items():
             o=0;PP=[];UU=[];TT=[]
             for P,uv,T in l:PP.append(P);UU.append(uv);TT.append(T+o);o+=len(P)
             P=X(np.concatenate(PP));uv=np.concatenate(UU);T=np.concatenate(TT)[:,::-1]   # MSFS winding is reversed
@@ -123,7 +136,7 @@ def main(raw,out,name):
             ok=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2]);T=T[ok];t=t[ok]
             if not len(t):continue
             us=np.unique(t);rm=np.zeros(len(f),int);rm[us]=np.arange(len(us));V=P[f[us]];t=rm[t]
-            mt=mats[m] if m is not None else {};nm=mt['name'] if SCREEN.match(mt.get('name','')) and name=='cockpit' else f'{name}.{q}.{m}';tx=mt.get('pbrMetallicRoughness',{}).get('baseColorTexture')
+            mt=mats[m] if m is not None else {};nm=mt['name'] if SCREEN.match(mt.get('name','')) and name=='cockpit' else f'{name}.{q}.{m}'+('' if ar is None else 'ifABCDE'[ar]);tx=mt.get('pbrMetallicRoughness',{}).get('baseColorTexture')
             H=[f'OBJECT poly',f'name "{nm}"']
             g=mt.get('_g');img=lambda ix:g.g['images'][g.g['textures'][ix].get('source',g.g['textures'][ix].get('extensions',{}).get('MSFT_texture_dds',{}).get('source'))]['uri'].split('\\')[-1].split('.')[0].lower()+'.dds'
             nrm=None
@@ -134,13 +147,14 @@ def main(raw,out,name):
             H+=[f'{a:.4f} {c:.4f} {-b:.4f}' for a,b,c in V];H.append(f'numsurf {len(t)}');sf='0x30' if mt.get('doubleSided') else '0x10'
             for tt,vv in zip(T,t):
                 H.append(f'SURF {sf}\nmat {m or 0}\nrefs 3');H+=[f'{v} {uv[r][0]:.5f} {(1-uv[r][1] if SCREEN.match(nm) else uv[r][1]):.5f}' for r,v in zip(tt,vv)]
-            H.append('kids 0');objs.append('\n'.join(H));meta.append((nm,k,mt,nrm));tris+=len(t)
+            H.append('kids 0');objs.append('\n'.join(H));meta.append((nm,k,mt,nrm));lit[nm]=(ar,img(mt['emissiveTexture']['index']) if ar is not None else None);tris+=len(t)
     L+=['OBJECT world',f'kids {len(objs)}']+objs;open(f'{out}/{name}.ac','w').write('\n'.join(L)+'\n')
     # --- animations
-    A=['<?xml version="1.0"?>','<!-- generated by tools/conv.py from FlyByWire A380X, 3D assets CC BY-NC 4.0 -->','<PropertyList>',f' <path>{name}.ac</path>'];nob=defaultdict(list);eff=defaultdict(list)
+    A=['<?xml version="1.0"?>','<!-- generated by tools/conv.py from FlyByWire A380X, 3D assets CC BY-NC 4.0 -->','<PropertyList>',f' <path>{name}.ac</path>'];nob=defaultdict(list);eff=defaultdict(list);litm=defaultdict(list)
     for nm,k,mt,nrm in meta:
         if k:nob[k].append(nm)
-        if not SCREEN.match(nm):eff[(nrm,mt.get('alphaMode')=='BLEND')].append(nm)
+        if lit[nm][0] is not None and mt.get('alphaMode')!='BLEND':litm[lit[nm]].append(nm)
+        elif not SCREEN.match(nm):eff[(nrm,mt.get('alphaMode')=='BLEND')].append(nm)
     on=lambda l:''.join(f'<object-name>{x}</object-name>' for x in l);eul=0;wmax=0
     tab=lambda x,y:'<interpolation>'+''.join(f'<entry><ind>{a:.4f}</ind><dep>{b:.4f}</dep></entry>' for a,b in zip(x,y))+'</interpolation>'
     cache={}
@@ -179,7 +193,16 @@ def main(raw,out,name):
         # no normal maps: they switch off the sun light in the ALS model shader
         A.append(f' <effect><inherits-from>Aircraft/A380X/Models/Effects/{"glass" if bl else "interior" if name=="cockpit" else "skin"}</inherits-from>'+on(l)+'</effect>')
     if name=='cockpit':
-        A.append(' <animation><type>material</type>'+on([m[0] for m in meta if not SCREEN.match(m[0]) and m[2].get('alphaMode')!='BLEND'])+'<emission>'+''.join(f'<{q}>1</{q}>' for q in('red','green','blue'))+'<factor-prop>/sim/model/a380x/dome-lum</factor-prop></emission></animation>')
+        em=lambda l,p,c=(1,1,1):A.append(' <animation><type>material</type>'+on(l)+'<emission>'+''.join(f'<{q}>{v}</{q}>' for q,v in zip(('red','green','blue'),c))+f'<factor-prop>/sim/model/a380x/light/{p}</factor-prop></emission></animation>')
+        fl=defaultdict(list)
+        for m in meta:
+            if not SCREEN.match(m[0]) and m[2].get('alphaMode')!='BLEND':fl[flood(m[2].get('name',''))].append(m[0])
+        for p,l in sorted(fl.items()):em(l,p)
+        for a,p in((0,'integ'),(1,'fcu')):                 # legends: white texture, warm backlight
+            l=[m[0] for m in meta if lit[m[0]][0]==a and m[2].get('alphaMode')=='BLEND']
+            if l:em(l,p,(1,.96,.8))
+        for (a,t),l in sorted(litm.items()):               # knobs and keys: FlyByWire emissive texture as light map
+            A.append(' <effect><inherits-from>Aircraft/A380X/Models/Effects/interior</inherits-from><parameters><lightmap-enabled type="int">1</lightmap-enabled><lightmap-factor type="float" n="0"><use>/sim/model/a380x/light/'+ALIGHT[a]+f'</use></lightmap-factor><texture n="3"><type>2d</type><image>Aircraft/A380X/Models/Textures/{t.replace("mip_knob01_emis.dds","mip_knob01_emis_white.png")}</image><filter>linear-mipmap-linear</filter><wrap-s>repeat</wrap-s><wrap-t>repeat</wrap-t></texture></parameters>'+on(l)+'</effect>')
     A.append('</PropertyList>');open(f'{out}/{name}.xml','w').write('\n'.join(A)+'\n')
     print(f'{name}: {len(objs)} objects, {tris} tris, {len(nob)} moving groups, euler {eul}, {os.path.getsize(f"{out}/{name}.ac")/1e6:.0f} MB, missing anims {miss}')
 if __name__=='__main__':main(*sys.argv[1:4])
