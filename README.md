@@ -68,6 +68,8 @@ Menü **A380X > EFB im Browser öffnen** oder `http://localhost:8080/aircraft-di
 
 **Cockpitbeleuchtung:** Regler wie bei FlyByWire, Mausrad oder Klick. Pedestal: INTEG LT (Beschriftung von Hauptpanel, Pedestal und Overhead), Flutlicht Hauptpanel, Flutlicht Pedestal, Umgebungslicht. Glareshield rechts neben der Mitte: Beschriftung der FCU. Overhead: STORM macht alles hell. Ohne Strom ist die Beschriftung nur schwach zu sehen.
 
+**VOR und ADF:** Die beiden äußeren Tasten der unteren Reihe am EFIS-Panel schalten Zeiger 1 und 2 weiter: aus, VOR, ADF. Der Flieger stellt automatisch die nächsten Sender ein. Eigene Wahl im MFD unter POSITION/NAVAIDS (Kennung oder Frequenz), CLR schaltet zurück auf Automatik; ein „M“ auf dem ND zeigt die Handwahl. ILS hat einen eigenen Empfänger.
+
 **Jetways:** EFB → Beladung → „Jetways andocken“ (Parkbremse gesetzt, Triebwerke aus). Stehen am Gate bewegliche FlightGear-Jetways in Reichweite, fahren diese an M1L/M2L; sonst stellt das Flugzeug zwei eigene Brücken auf und räumt sie nach dem Abdocken weg. Die Türen gehen danach von selbst auf und vor dem Abdocken zu. Bewegliche Jetways lassen sich auch direkt anklicken. Fest in die Szenerie gebaute Jetways (z. B. Frankfurt) können sich nicht bewegen. Dateien: `Nasal/jetway.nas`, Türpositionen in `A380X-set.xml`.
 
 **Kabinengeräusche:** Stimmengewirr, Boarding, Aussteigen, Meldung „Boarding fertig“ und die Begrüßung 10 s später. Es sind die Originalaufnahmen des FlyByWire A32NX (der A380X hat keine eigenen), umgewandelt mit `tools/wem2ogg.py`. Zu hören im Cockpit, abschaltbar im EFB unter „Beladung“.

@@ -477,5 +477,9 @@
  <animation><type>pick</type><object-name>c.efFO.TRAF</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.efisBtn(1,'TRAF');</script></binding></action></animation>
  <animation><type>pick</type><object-name>c.efFO.WX</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.efisBtn(1,'WX');</script></binding></action></animation>
  <animation><type>pick</type><object-name>c.efFO.TERR</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.efisBtn(1,'TERR');</script></binding></action></animation>
+ <animation><type>pick</type><object-name>c.efCS.VOR</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.navBtn(0,1);</script></binding></action></animation>
+ <animation><type>pick</type><object-name>c.efCS.ADF</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.navBtn(0,2);</script></binding></action></animation>
+ <animation><type>pick</type><object-name>c.efFO.VOR</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.navBtn(1,1);</script></binding></action></animation>
+ <animation><type>pick</type><object-name>c.efFO.ADF</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.navBtn(1,2);</script></binding></action></animation>
  <animation><type>pick</type><object-name>c.fcu.fd</object-name><action><button>0</button><repeatable type="bool">false</repeatable><binding><command>nasal</command><script>a380x_du.fdBtn();</script></binding></action></animation>
 </PropertyList>

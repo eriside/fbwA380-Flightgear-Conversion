@@ -61,6 +61,8 @@ key('gsm','PUSH_SURV_GS_MODE',"a380x_du.gpTog('GS');");key('tao','PUSH_SURV_TCAS
 for s,c in enumerate(('CS','FO')):
     Z[f'rose{s}']=((f'KNOB_EFIS_{c}_ROSE',),[(0,f'a380x_du.efisMode({s},1);'),(3,f'a380x_du.efisMode({s},1);'),(1,f'a380x_du.efisMode({s},-1);'),(4,f'a380x_du.efisMode({s},-1);')])
     for f in'CSTR WPT VORD NDB ARPT VV LS TRAF WX TERR'.split():key(f'ef{c}.{f}',f'PUSH_EFIS_{c}_{f}',f"a380x_du.efisBtn({s},'{f}');")
+for s,c in enumerate(('CS','FO')):
+    for i,f in((1,'VOR'),(2,'ADF')):key(f'ef{c}.{f}',f'PUSH_EFIS_{c}_{f}',f"a380x_du.navBtn({s},{i});")
 key('fcu.fd','PUSH_FCU_FD','a380x_du.fdBtn();')
 IX={}
 for i,n in enumerate(g.N):
