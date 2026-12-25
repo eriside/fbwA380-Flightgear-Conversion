@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<PropertyList><sim><model><livery>
+ <name>FlyByWire</name>
+ <fuse1>Textures/a380x_fuse1_albd.dds</fuse1>
+ <fuse2>Textures/a380x_fuse2_albd.dds</fuse2>
+ <fuse3>Textures/a380x_fuse3_albd.dds</fuse3>
+ <fuse4>Textures/a380x_fuse4_albd.dds</fuse4>
+ <fuse5>Textures/a380x_fuse5_albd.dds</fuse5>
+ <ext_eng_lh>Textures/a380x_ext_eng_lh_albd.dds</ext_eng_lh>
+ <ext_eng_rh>Textures/a380x_ext_eng_rh_albd.dds</ext_eng_rh>
+ <ext_pylon>Textures/a380x_ext_pylon_albd.dds</ext_pylon>
+ <ext_wing1>Textures/a380x_ext_wing1_albd.dds</ext_wing1>
+ <ext_wing2>Textures/a380x_ext_wing2_albd.dds</ext_wing2>
+ <ext_wingfence>Textures/a380x_ext_wingfence_albd.dds</ext_wingfence>
+</livery></model></sim></PropertyList>

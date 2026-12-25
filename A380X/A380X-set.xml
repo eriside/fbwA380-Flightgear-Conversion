@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+ <sim>
+  <description>Airbus A380-842 (FlyByWire A380X conversion)</description>
+  <authors>FlyByWire Simulations (3D model, textures, flight data); FlightGear conversion</authors>
+  <long-description>Unofficial conversion of the FlyByWire A380X for private, non-commercial use. Code GPLv3, 3D assets CC BY-NC 4.0. Not endorsed by FlyByWire Simulations.</long-description>
+  <status>alpha</status><minimum-fg-version>2024.1.0</minimum-fg-version><aircraft-version>0.1</aircraft-version><aero>A380X</aero><flight-model>jsb</flight-model>
+  <tags><tag>airbus</tag><tag>jet</tag><tag>four-engine</tag><tag>transport</tag></tags>
+  <model><path>Aircraft/A380X/Models/A380X.xml</path>
+   <!-- doors M1L and M2L for the clickable jetways of FlightGear -->
+   <door n="0"><position-x-m type="double">-28.84</position-x-m><position-y-m type="double">-3.0</position-y-m><position-z-m type="double">1.0</position-z-m><jetway-hood-deg type="double">14</jetway-hood-deg></door><door n="1"><position-x-m type="double">-18.65</position-x-m><position-y-m type="double">-3.6</position-y-m><position-z-m type="double">1.0</position-z-m><jetway-hood-deg type="double">3</jetway-hood-deg></door>
+   <livery><name type="string">FlyByWire</name><file type="string">FlyByWire</file><fuse1 type="string">Textures/a380x_fuse1_albd.dds</fuse1><fuse2 type="string">Textures/a380x_fuse2_albd.dds</fuse2><fuse3 type="string">Textures/a380x_fuse3_albd.dds</fuse3><fuse4 type="string">Textures/a380x_fuse4_albd.dds</fuse4><fuse5 type="string">Textures/a380x_fuse5_albd.dds</fuse5><ext_eng_lh type="string">Textures/a380x_ext_eng_lh_albd.dds</ext_eng_lh><ext_eng_rh type="string">Textures/a380x_ext_eng_rh_albd.dds</ext_eng_rh><ext_pylon type="string">Textures/a380x_ext_pylon_albd.dds</ext_pylon><ext_wing1 type="string">Textures/a380x_ext_wing1_albd.dds</ext_wing1><ext_wing2 type="string">Textures/a380x_ext_wing2_albd.dds</ext_wing2><ext_wingfence type="string">Textures/a380x_ext_wingfence_albd.dds</ext_wingfence></livery><a380x><start-running type="bool">true</start-running><dome-lum type="double">0.18</dome-lum><clb-thr type="double">0.95</clb-thr></a380x></model>
+  <sound><path>Aircraft/A380X/Sounds/sound.xml</path></sound>
+  <startup><splash-title>A380X</splash-title><splash-texture>Aircraft/A380X/splash.jpg</splash-texture></startup>
+  <systems><autopilot n="100"><path>Aircraft/A380X/Systems/surfaces.xml</path></autopilot><autopilot n="0"><name>A380X autopilot (replaces the generic one)</name><path>Aircraft/A380X/Systems/autopilot.xml</path></autopilot></systems>
+  <flaps><setting>0</setting><setting>0.2</setting><setting>0.4</setting><setting>0.6</setting><setting>0.8</setting><setting>1</setting></flaps>
+  <view n="0"><internal type="bool">true</internal><config><x-offset-m>-0.525</x-offset-m><y-offset-m>3.16</y-offset-m><z-offset-m>-32.07</z-offset-m><pitch-offset-deg>-12</pitch-offset-deg><default-field-of-view-deg>70</default-field-of-view-deg></config></view>
+  <view n="1"><config><target-z-offset-m>0</target-z-offset-m></config></view>
+  <chase-distance-m type="double">-110</chase-distance-m>
+  <http><options><listening-port type="string">127.0.0.1:8080</listening-port></options></http>
+  <menubar><default><menu n="100"><label>A380X</label><enabled type="bool">true</enabled>
+   <item n="3"><label>EFB im Browser öffnen</label><binding><command>nasal</command><script>a380x_du.efbOpen();</script></binding></item>
+   <item n="0"><label>VATSIM / CPDLC (Hoppie)</label><binding><command>dialog-show</command><dialog-name>a380x-datalink</dialog-name></binding></item>
+   <item n="2"><label>Lackierung wählen</label><binding><command>nasal</command><script>aircraft.livery.dialog.toggle();</script></binding></item>
+   <item n="1"><label>swift-Server</label><binding><command>dialog-show</command><dialog-name>swift_connection</dialog-name></binding></item>
+   <item n="10"><label>Cold &amp; Dark</label><binding><command>nasal</command><script>a380x_du.setState(0);</script></binding></item>
+   <item n="11"><label>Triebwerke laufend (Ready for Taxi)</label><binding><command>nasal</command><script>a380x_du.setState(1);</script></binding></item>
+   <item n="12"><label>Bodenstrom (GPU) an / aus</label><binding><command>nasal</command><script>setprop("/sim/model/a380x/gpu", !getprop("/sim/model/a380x/gpu"));</script></binding></item>
+   <item n="13"><label>Autobrake: RTO</label><binding><command>nasal</command><script>a380x_du.autobrk("rto");</script></binding></item>
+   <item n="14"><label>Autobrake: LO</label><binding><command>nasal</command><script>a380x_du.autobrk("lo");</script></binding></item>
+   <item n="15"><label>Autobrake: 3</label><binding><command>nasal</command><script>a380x_du.autobrk("l3");</script></binding></item>
+   <item n="16"><label>Autobrake: HI</label><binding><command>nasal</command><script>a380x_du.autobrk("hi");</script></binding></item>
+   <item n="17"><label>Ground Spoiler ARM</label><binding><command>nasal</command><script>setprop("/controls/flight/ground-spoilers-armed", !getprop("/controls/flight/ground-spoilers-armed"));</script></binding></item>
+   <item n="18"><label>Störung: Triebwerk 1 Feuer</label><binding><command>nasal</command><script>a380x_du.SY.fire.fire1 = 1;</script></binding></item>
+   <item n="19"><label>Störung: Triebwerk 3 Ausfall</label><binding><command>nasal</command><script>a380x_du.engMaster(2, 0);</script></binding></item>
+   <item n="21"><label>Störung: Hydraulik GRÜN Leck</label><binding><command>nasal</command><script>a380x_du.failSet("hydG", 1);</script></binding></item>
+   <item n="22"><label>Störung: Hydraulik GELB Leck</label><binding><command>nasal</command><script>a380x_du.failSet("hydY", 1);</script></binding></item>
+   <item n="23"><label>Fahrwerk: Schwerkraft-Ausfahren (L/G GRVTY)</label><binding><command>nasal</command><script>a380x_du.gearGravity();</script></binding></item>
+   <item n="20"><label>Alle Störungen löschen</label><binding><command>nasal</command><script>a380x_du.failClear();</script></binding></item>
+   </menu></default></menubar>
+  <help><title>A380X</title><key><name>Delete</name><desc>Schubumkehr (Triebwerke 2+3)</desc></key></help>
+ </sim>
+ <input><keyboard><key n="383"><name>Delete</name><desc>Reverser</desc><binding><command>nasal</command><script>a380x.reverse();</script></binding></key></keyboard></input>
+ <autopilot><settings><target-speed-kt type="double">160</target-speed-kt><target-altitude-ft type="double">10000</target-altitude-ft><heading-bug-deg type="double">0</heading-bug-deg></settings></autopilot>
+ <instrumentation><efis n="0"><range-nm type="int">20</range-nm></efis><efis n="1"><range-nm type="int">40</range-nm></efis>
+  <comm n="0"><frequencies><selected-mhz type="double">122.8</selected-mhz><standby-mhz type="double">121.5</standby-mhz></frequencies><volume type="double">0.8</volume></comm><comm n="1"><frequencies><selected-mhz type="double">121.5</selected-mhz><standby-mhz type="double">122.8</standby-mhz></frequencies><volume type="double">0.8</volume></comm><comm n="2"><frequencies><selected-mhz type="double">121.5</selected-mhz><standby-mhz type="double">121.5</standby-mhz></frequencies></comm>
+  <transponder><id-code type="int">2000</id-code><inputs><knob-mode type="int">5</knob-mode></inputs></transponder></instrumentation>
+ <controls><lighting><nav-lights type="bool">true</nav-lights><beacon type="bool">true</beacon><strobe type="bool">false</strobe></lighting><engines><engine n="0"/><engine n="1"/><engine n="2"/><engine n="3"/></engines><gear><gear-down type="bool">true</gear-down><brake-parking type="double">1</brake-parking><brake-left type="double">0</brake-left><brake-right type="double">0</brake-right></gear></controls>
+ <nasal><a380x><file>Aircraft/A380X/Nasal/a380x.nas</file></a380x><a380x_du><file>Aircraft/A380X/Nasal/displays.nas</file><file>Aircraft/A380X/Nasal/datalink.nas</file><file>Aircraft/A380X/Nasal/rmp.nas</file><file>Aircraft/A380X/Nasal/mfd.nas</file><file>Aircraft/A380X/Nasal/fms.nas</file><file>Aircraft/A380X/Nasal/vnav.nas</file><file>Aircraft/A380X/Nasal/react.nas</file><file>Aircraft/A380X/Nasal/sdpages.nas</file><file>Aircraft/A380X/Nasal/systems.nas</file><file>Aircraft/A380X/Nasal/fctl.nas</file><file>Aircraft/A380X/Nasal/hyd.nas</file><file>Aircraft/A380X/Nasal/fwsin.nas</file><file>Aircraft/A380X/Nasal/ctl.nas</file><file>Aircraft/A380X/Nasal/btv.nas</file><file>Aircraft/A380X/Nasal/wxr.nas</file><file>Aircraft/A380X/Nasal/efb.nas</file><file>Aircraft/A380X/Nasal/load.nas</file><file>Aircraft/A380X/Nasal/jetway.nas</file><file>Aircraft/A380X/Nasal/oit.nas</file><file>Aircraft/A380X/Nasal/taws.nas</file></a380x_du><a380x_fws><file>Aircraft/A380X/Nasal/fwsrt.nas</file><file>Aircraft/A380X/Nasal/fws.nas</file></a380x_fws></nasal>
+</PropertyList>

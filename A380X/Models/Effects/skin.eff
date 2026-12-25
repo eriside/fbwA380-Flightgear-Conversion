@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<PropertyList><name>Aircraft/A380X/Models/Effects/skin</name><inherits-from>Effects/model-combined</inherits-from>
+<parameters><normalmap-dds type="int">0</normalmap-dds><reflection-enabled type="int">1</reflection-enabled><reflection-correction type="float">-0.88</reflection-correction><reflection-fresnel type="float">0.15</reflection-fresnel><reflection-rainbow type="float">0</reflection-rainbow><reflection-noise type="float">0</reflection-noise><ambient-correction type="float">0.08</ambient-correction></parameters></PropertyList>

@@ -1,0 +1,16 @@
+# Lackierungen von Dritten (flightsim.to): nicht weitergeben. Nur die FlyByWire-Lackierung kommt mit.
+/A380X/Models/Liveries/*
+!/A380X/Models/Liveries/FlyByWire.xml
+
+# Python, Windows, Editoren
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Protokolle und Sicherungskopien
+*.log
+*.bak
+*.tmp

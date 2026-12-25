@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<PropertyList>
+ <model><name>fuselage</name><path>Aircraft/A380X/Models/fuselage.xml</path></model>
+ <model><name>wings</name><path>Aircraft/A380X/Models/wings.xml</path></model>
+ <model><name>gear_nose</name><path>Aircraft/A380X/Models/gear_nose.xml</path></model>
+ <model><name>gear_body_l</name><path>Aircraft/A380X/Models/gear_body_l.xml</path></model>
+ <model><name>gear_body_r</name><path>Aircraft/A380X/Models/gear_body_r.xml</path></model>
+ <model><name>gear_wing_l</name><path>Aircraft/A380X/Models/gear_wing_l.xml</path></model>
+ <model><name>gear_wing_r</name><path>Aircraft/A380X/Models/gear_wing_r.xml</path></model>
+ <model><name>cockpit</name><path>Aircraft/A380X/Models/cockpit.xml</path></model>
+ <model><name>lights</name><path>Aircraft/A380X/Models/lights.xml</path></model>
+ <model><name>click</name><path>Aircraft/A380X/Models/click.xml</path></model>
+ <model><name>navred0</name><path>Aircraft/A380X/Models/Lights/navred.xml</path><offsets><x-m>11.1</x-m><y-m>-39</y-m><z-m>2.27</z-m></offsets></model>
+ <model><name>navgreen0</name><path>Aircraft/A380X/Models/Lights/navgreen.xml</path><offsets><x-m>11.1</x-m><y-m>39</y-m><z-m>2.27</z-m></offsets></model>
+ <model><name>navwhite0</name><path>Aircraft/A380X/Models/Lights/navwhite.xml</path><offsets><x-m>35.6</x-m><y-m>0</y-m><z-m>3.65</z-m></offsets></model>
+ <model><name>beacon0</name><path>Aircraft/A380X/Models/Lights/beacon.xml</path><offsets><x-m>-14.57</x-m><y-m>-0.29</y-m><z-m>7</z-m></offsets></model>
+ <model><name>beacon1</name><path>Aircraft/A380X/Models/Lights/beacon.xml</path><offsets><x-m>-14.57</x-m><y-m>0.29</y-m><z-m>7</z-m></offsets></model>
+ <model><name>beacon2</name><path>Aircraft/A380X/Models/Lights/beacon.xml</path><offsets><x-m>-1.93</x-m><y-m>-0.12</y-m><z-m>-2.65</z-m></offsets></model>
+ <model><name>strobe0</name><path>Aircraft/A380X/Models/Lights/strobe.xml</path><offsets><x-m>10.8</x-m><y-m>-39.1</y-m><z-m>2.3</z-m></offsets></model>
+ <model><name>strobe1</name><path>Aircraft/A380X/Models/Lights/strobe.xml</path><offsets><x-m>10.8</x-m><y-m>39.1</y-m><z-m>2.3</z-m></offsets></model>
+ <model><name>strobe2</name><path>Aircraft/A380X/Models/Lights/strobe.xml</path><offsets><x-m>35.6</x-m><y-m>0</y-m><z-m>3.8</z-m></offsets></model>
+ <model><name>landing0</name><path>Aircraft/A380X/Models/Lights/landing.xml</path><offsets><x-m>-14.7</x-m><y-m>-5.43</y-m><z-m>0.27</z-m></offsets></model>
+ <model><name>landing1</name><path>Aircraft/A380X/Models/Lights/landing.xml</path><offsets><x-m>-14.7</x-m><y-m>5.43</y-m><z-m>0.27</z-m></offsets></model>
+</PropertyList>

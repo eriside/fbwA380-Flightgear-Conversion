@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+ <name>a380x-datalink</name><layout>vbox</layout>
+ <nasal><close>a380x_du.saveHoppie(); a380x_du.startDatalink();</close></nasal>
+ <text><label>A380X: VATSIM, CPDLC (Hoppie) und SimBrief</label></text><hrule/>
+ <text><halign>left</halign><label>1. Eigenen Hoppie-Code eintragen (nur auf deinem PC gespeichert; leer = gespeicherter Code bleibt, - = loeschen).</label></text>
+ <text><halign>left</halign><label>2. Flugnummer = dein VATSIM-Rufzeichen, z. B. DLH4AB.</label></text>
+ <text><halign>left</halign><label>3. ATCCOM-Taste (KCCU) oder MFD: ATCCOM / CONNECT, Lotsenstelle eintragen, NOTIFY.</label></text>
+ <text><halign>left</halign><label>4. Nachrichten erscheinen in der Mailbox unten auf dem mittleren Display: WILCO, UNABLE, STBY.</label></text>
+ <text><halign>left</halign><label>5. SimBrief: Plan dort erstellen, dann im MFD auf ACTIVE / INIT: RECEIVE CPNY F-PLN, danach INSERT.</label></text>
+ <group><layout>table</layout>
+  <text><row>0</row><col>0</col><halign>right</halign><label>Hoppie-Code</label></text><input><row>0</row><col>1</col><pref-width>220</pref-width><property>/network/hoppie/logon-code</property><live type="bool">true</live></input>
+  <text><row>1</row><col>0</col><halign>right</halign><label>Flugnummer</label></text><input><row>1</row><col>1</col><pref-width>220</pref-width><property>/network/hoppie/flight-no</property><live type="bool">true</live></input>
+  <text><row>3</row><col>0</col><halign>right</halign><label>SimBrief-Name oder -ID</label></text><input><row>3</row><col>1</col><pref-width>220</pref-width><property>/network/simbrief/username</property><live type="bool">true</live></input>
+  <text><row>2</row><col>0</col><halign>right</halign><label>Status</label></text><text><row>2</row><col>1</col><halign>left</halign><label>MMMMMMMMMMMMMMMMMMMMMMMMMM</label><format>%s</format><property>/network/hoppie/status</property><live type="bool">true</live></text>
+ </group>
+ <group><layout>hbox</layout>
+  <button><legend>Verbindung testen</legend><binding><command>dialog-apply</command></binding><binding><command>nasal</command><script>setprop("/network/hoppie/status","TESTING"); a380x_du.Hoppie.request("SERVER","ping","");</script></binding></button>
+  <button><legend>swift-Server ...</legend><binding><command>dialog-show</command><dialog-name>swift_connection</dialog-name></binding></button>
+  <button><legend>OK</legend><default>true</default><key>Esc</key><binding><command>dialog-apply</command></binding><binding><command>dialog-close</command></binding></button>
+ </group>
+</PropertyList>
